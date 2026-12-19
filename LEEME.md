@@ -25,6 +25,7 @@ secretos `AMAZON_CREDENTIAL_ID` y `AMAZON_SECRET`). `--sin-api` genera sin preci
 ## Pendiente antes de publicar
 1. David compra **chollosdelibros.es** (libre el 19/12 según DNS; se confirma al comprar).
 2. ✅ Correo info@chollosdelibros.es: alias de Nominalia que reenvía al Gmail de David (19/12/2026), ya en el aviso legal.
+- ✅ Google Analytics G-JTTQQKTL8K (cuenta 191519599, propiedad «chollosdelibros.es», 19/12/2026). Se carga desde `cookies.js` SOLO si el visitante acepta; sin aceptar no se pide nada a Google. Si se cambia de herramienta o se añaden cookies, actualizar `contenido/privacidad.html`.
 3. Dar de alta la web como sitio en Amazon Afiliados y, si se quiere medir aparte, un ID de
    seguimiento propio (variable `AMAZON_TAG`; hoy usa `letrasespanol-21`).
 4. Crear el repo, los secretos, activar Pages con el dominio, `CNAME`, Search Console y sitemap.
