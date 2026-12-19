@@ -201,23 +201,23 @@ async function paginaOfertas() {
   if (!libros) {
     lista = `<p class="aviso">Ahora mismo no podemos consultar los precios de Amazon. Las ofertas del día también salen en nuestro <a href="https://t.me/chollosdelibros">canal de Telegram</a>.</p>`;
   } else if (!libros.length) {
-    lista = `<p class="aviso">Hoy no hay ningún ebook en oferta que pase nuestro filtro (mitad de precio o menos sobre el precio digital, o 3 € como mucho). Vuelve mañana o síguenos en <a href="https://t.me/chollosdelibros">Telegram</a>.</p>`;
+    lista = `<p class="aviso">Hoy no hay ningún ebook en oferta que cumpla nuestro criterio (mitad de precio o menos sobre el precio digital, o 3 € o menos). Vuelve mañana o síguenos en <a href="https://t.me/chollosdelibros">Telegram</a>.</p>`;
   } else {
     const grandes = libros.filter(l => l.pct), baratos = libros.filter(l => !l.pct);
     lista = `<p class="aviso">${AVISO_PRECIOS} Lista actualizada a las ${cuando}.</p>`;
     if (grandes.length) lista += `<h2>Rebajados a la mitad o más</h2><p>Comparados con el precio normal del ebook, no con el del libro en papel.</p><div class="rejilla">${grandes.map(l => fichaLibro(l, cuando)).join('')}</div>`;
-    if (baratos.length) lista += `<h2>Por 3 € o menos</h2><p>Amazon los compara con el libro en papel, así que no damos el porcentaje: lo que cuenta es que cuestan 3 € o menos.</p><div class="rejilla">${baratos.map(l => fichaLibro(l, cuando)).join('')}</div>`;
+    if (baratos.length) lista += `<h2>Por 3 € o menos</h2><p>Amazon los compara con el libro en papel, así que no damos el porcentaje.</p><div class="rejilla">${baratos.map(l => fichaLibro(l, cuando)).join('')}</div>`;
   }
   const faq = [
     ['¿Cuánto duran las ofertas Kindle?', 'Las ofertas flash de Amazon suelen durar un día y acaban a medianoche. Por eso esta página se actualiza varias veces al día: un libro que hoy está aquí puede no estar mañana.'],
     ['¿Por qué no sale el descuento que pone Amazon?', 'Amazon a menudo calcula el descuento contra el precio del libro en papel, y así un ebook parece rebajado un 80 % cuando su precio digital apenas ha bajado. Aquí el porcentaje se calcula solo contra el precio normal del ebook.'],
-    ['¿Hace falta tener un Kindle para leerlos?', 'No. Los ebooks de Amazon se leen también en la aplicación Kindle del móvil, la tableta o el ordenador, que es gratuita. Si estás pensando en comprar un lector, tienes nuestra <a href="/mejor-kindle-comparativa.html">comparativa de modelos Kindle</a>.'],
+    ['¿Hace falta tener un Kindle para leerlos?', 'No. Los ebooks de Amazon se leen también en la aplicación Kindle del móvil, la tableta o el ordenador, que es gratuita. Si estás pensando en comprar un libro electrónico, tienes nuestra <a href="/mejor-kindle-comparativa.html">comparativa de modelos Kindle</a>.'],
   ];
-  const cuerpo = `<p class="entradilla">Ebooks en español rebajados hoy en Amazon.es, con el precio de verdad. Solo entran los que cuestan la mitad o menos de su precio digital normal, o 3 € como mucho.</p>
+  const cuerpo = `<p class="entradilla">Ebooks en español en oferta hoy en Amazon.es. Solo publicamos los que cuestan la mitad o menos de su precio digital normal, o 3 € o menos.</p>
 ${lista}
 <h2>Preguntas frecuentes</h2>
 ${faqHtml(faq)}
-<p>¿Prefieres que te lleguen al móvil? Las publicamos también en el <a href="https://t.me/chollosdelibros">canal de Telegram</a>.</p>`;
+<p>Las ofertas también se publican en el <a href="https://t.me/chollosdelibros">canal de Telegram</a>.</p>`;
   return pagina({
     slug: 'ofertas-kindle-hoy', titulo: 'Ofertas Kindle de hoy: ebooks rebajados en español',
     descripcion: 'Ebooks en español en oferta hoy en Amazon.es, a mitad de precio o menos sobre su precio digital, o por 3 € o menos. Se actualiza varias veces al día.',
@@ -272,12 +272,12 @@ ${pub}
 
   const faq = [
     ['¿Qué diferencia hay entre el Kindle y el Kindle Paperwhite?', 'El Paperwhite tiene la pantalla más grande (7" frente a 6"), luz cálida para leer de noche, es resistente al agua y su batería dura el doble (hasta 12 semanas frente a 6). El Kindle básico es más pequeño, más ligero y más barato.'],
-    ['¿Merece la pena el Kindle sin publicidad?', 'La publicidad solo sale en la pantalla de bloqueo y en la de inicio, no dentro de los libros. Si la diferencia de precio te parece poca, el modelo sin publicidad es más cómodo; si no, el que la lleva lee igual.'],
+    ['¿Merece la pena el Kindle sin publicidad?', 'La publicidad solo sale en la pantalla de bloqueo y en la de inicio, no dentro de los libros. Si la diferencia de precio te parece poca, el modelo sin publicidad es más cómodo; si no, el que la lleva sirve igual para leer.'],
     ['¿Qué Kindle es mejor para cómics?', 'El Kindle Colorsoft, que tiene la pantalla en color. Para leer novela no aporta nada frente al Paperwhite y su batería dura menos.'],
     ['¿Y el Kindle Scribe?', 'Es para escribir: tiene pantalla de 11" y viene con lápiz para tomar notas y anotar documentos. Si solo vas a leer novela, es más grande y caro de lo que necesitas.'],
   ];
 
-  const cuerpo = `<p class="entradilla">Amazon vende ahora cinco lectores Kindle distintos. Te explicamos en qué se diferencian y cuál encaja con lo que lees, con el precio de hoy.</p>
+  const cuerpo = `<p class="entradilla">Amazon vende cinco modelos de Kindle. Aquí explicamos en qué se diferencian, para quién es cada uno y cuánto cuestan hoy.</p>
 <p class="fecha">Actualizado el ${hoyISO().split('-').reverse().join('/')}. Las características salen de las fichas de Amazon.es; no hemos probado los aparatos.</p>
 <h2>La respuesta corta</h2>
 <ul>
@@ -295,15 +295,15 @@ ${hayPrecios ? `<p class="aviso">${AVISO_PRECIOS} Precios de Amazon.es a las ${c
 <h2>Cada modelo, en detalle</h2>
 ${fichas}
 <h2>Los modelos anteriores, todavía a la venta</h2>
-<p>Amazon sigue vendiendo algunos modelos de 2024. Son algo más gruesos que los nuevos y a veces bastante más baratos.</p>
+<p>Amazon sigue vendiendo algunos modelos de 2024. Son algo más gruesos que los nuevos y a veces más baratos.</p>
 <ul>${anteriores}</ul>
 <h2>Preguntas frecuentes</h2>
 ${faqHtml(faq)}
-<p>¿Ya tienes Kindle? Mira las <a href="/ofertas-kindle-hoy.html">ofertas de ebooks de hoy</a>.</p>`;
+<p>Si ya tienes Kindle, aquí están las <a href="/ofertas-kindle-hoy.html">ofertas de ebooks de hoy</a>.</p>`;
 
   return pagina({
     slug: 'mejor-kindle-comparativa', titulo: 'Qué Kindle comprar: comparativa de los modelos de Amazon',
-    descripcion: 'Kindle, Paperwhite, Colorsoft y Scribe comparados: pantalla, batería, agua y luz cálida, con el precio de hoy en Amazon.es y cuál conviene según lo que lees.',
+    descripcion: 'Kindle, Paperwhite, Colorsoft y Scribe comparados: pantalla, batería, agua y luz cálida, con el precio de hoy en Amazon.es y para quién es cada uno.',
     h1: 'Qué Kindle comprar: los modelos comparados', cuerpo,
     migas: [[null, 'Qué Kindle comprar']],
     jsonld: [migaLd([['/mejor-kindle-comparativa.html', 'Qué Kindle comprar']]), faqLd(faq)],
