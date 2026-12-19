@@ -82,7 +82,7 @@
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', 'Aviso de cookies');
     d.innerHTML = '<div class="cdl-ck-in"><p>Usamos Google Analytics para saber cuántas personas visitan la web y qué páginas leen. ' +
-      'Solo se activa si lo aceptas; si lo rechazas, la web funciona igual. ' +
+      'Solo se activa si lo aceptas. Si lo rechazas, la web funciona igual. ' +
       '<a href="/privacidad.html">Más información</a>.</p>' +
       '<div class="cdl-ck-b"><button type="button" class="cdl-no">Rechazar</button>' +
       '<button type="button" class="cdl-si">Aceptar</button></div></div>';

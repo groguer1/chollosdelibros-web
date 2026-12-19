@@ -10,13 +10,13 @@
       "color": false,
       "almacenamiento": "16 GB (hay versión de aluminio con 32 GB)",
       "bateria": "hasta 6 semanas",
-      "agua": "no lo anuncia",
-      "luz_calida": "no lo anuncia",
-      "para_quien": "Quien lee novela y quiere gastar lo mínimo. Es el más pequeño y ligero.",
+      "agua": "no consta",
+      "luz_calida": "no consta",
+      "para_quien": "Para quien lee novelas y quiere gastar poco. Es el más pequeño y el más ligero.",
       "puntos": [
-        "Pantalla sin reflejos de 6\" con brillo ajustable.",
-        "Batería reemplazable: el panel trasero se abre para cambiarla.",
-        "Se vende con publicidad en la pantalla de bloqueo o sin ella, a distinto precio."
+        "Pantalla de 6\" sin reflejos y con brillo ajustable.",
+        "La batería se puede cambiar.",
+        "Se vende con publicidad en la pantalla de bloqueo o sin ella. Con publicidad es más barato."
       ]
     },
     {
@@ -30,12 +30,12 @@
       "bateria": "hasta 12 semanas",
       "agua": "sí",
       "luz_calida": "sí",
-      "para_quien": "Casi todo el mundo: pantalla más grande, luz cálida para leer de noche y resistente al agua.",
+      "para_quien": "Es el que conviene a la mayoría. Tiene la pantalla más grande, luz cálida para leer de noche y resiste el agua.",
       "puntos": [
-        "Pantalla de 7\" de alto contraste y luz cálida ajustable.",
-        "Resistente al agua, para leer en la piscina o en la bañera.",
-        "Hasta 12 semanas por carga, el doble que el Kindle básico.",
-        "Batería reemplazable."
+        "Pantalla de 7\" con luz cálida ajustable.",
+        "Resiste el agua: se puede leer en la piscina o en la bañera.",
+        "La batería dura hasta 12 semanas, el doble que la del Kindle básico.",
+        "La batería se puede cambiar."
       ]
     },
     {
@@ -48,10 +48,10 @@
       "bateria": "hasta 12 semanas",
       "agua": "sí",
       "luz_calida": "sí, y la luz se regula sola",
-      "para_quien": "Quien quiere el Paperwhite con carcasa de aluminio, más memoria y luz que se ajusta sola.",
+      "para_quien": "Es el Paperwhite con carcasa de aluminio, más memoria y una luz que se ajusta sola.",
       "puntos": [
-        "Lo mismo que el Paperwhite, con carcasa de aluminio y 32 GB.",
-        "La luz se regula sola según la del lugar.",
+        "Igual que el Paperwhite, con carcasa de aluminio y 32 GB.",
+        "La luz se ajusta sola a la del lugar.",
         "Siempre sin publicidad."
       ]
     },
@@ -65,11 +65,11 @@
       "bateria": "hasta 8 semanas",
       "agua": "sí",
       "luz_calida": "sí",
-      "para_quien": "Quien lee cómic, novela gráfica o libros ilustrados, o quiere subrayar en colores.",
+      "para_quien": "Para quien lee cómics, novela gráfica o libros ilustrados, o quiere subrayar en colores.",
       "puntos": [
-        "Pantalla en color de 7\", pensada para cómics y libros ilustrados.",
-        "Subrayado en cinco colores y modo oscuro.",
-        "Dura menos por carga que el Paperwhite (8 semanas frente a 12).",
+        "Pantalla de 7\" en color.",
+        "Se puede subrayar en cinco colores y tiene modo oscuro.",
+        "La batería dura menos que la del Paperwhite: 8 semanas frente a 12.",
         "Sin publicidad."
       ]
     },
@@ -80,15 +80,15 @@
       "pantalla": "11\"",
       "color": false,
       "almacenamiento": "32 GB (también 16 GB sin luz frontal y 64 GB)",
-      "bateria": "semanas, sin cifra concreta",
-      "agua": "no lo anuncia",
+      "bateria": "no consta",
+      "agua": "no consta",
       "luz_calida": "sí, y el brillo se regula solo",
-      "para_quien": "Quien quiere escribir a mano: tomar notas, anotar PDF y documentos. Para leer novela solo, es más de lo que hace falta.",
+      "para_quien": "Para quien quiere escribir a mano, tomar notas o escribir sobre documentos. Para leer solo novelas, es demasiado.",
       "puntos": [
-        "Pantalla de 11\" y lápiz incluido que no necesita carga.",
-        "Cuaderno integrado y anotaciones sobre libros y documentos.",
-        "Importa documentos de Google Drive y OneDrive.",
-        "Existe también en color (Scribe Colorsoft), bastante más caro."
+        "Pantalla de 11\" y lápiz incluido, que no hay que cargar.",
+        "Trae un cuaderno y permite escribir sobre libros y documentos.",
+        "Abre documentos de Google Drive y OneDrive.",
+        "Hay también una versión en color, el Scribe Colorsoft, bastante más cara."
       ]
     }
   ],
@@ -98,14 +98,14 @@
       "nombre": "Kindle Paperwhite (modelo de 2024)",
       "asin": "B0CFPWLGF2",
       "sustituto": "paperwhite",
-      "resumen": "Pantalla de 7\", luz cálida, resistente al agua y hasta 12 semanas de batería. Es más grueso que el nuevo."
+      "resumen": "Pantalla de 7\", luz cálida, resiste el agua y hasta 12 semanas de batería. Es más grueso que el modelo nuevo."
     },
     {
       "id": "colorsoft-2024",
       "nombre": "Kindle Colorsoft (modelo de 2024)",
       "asin": "B0CX8MQF7R",
       "sustituto": "colorsoft",
-      "resumen": "Pantalla en color de 7\", subrayado en color, resistente al agua y hasta 8 semanas de batería."
+      "resumen": "Pantalla en color de 7\", subrayado en color, resiste el agua y hasta 8 semanas de batería."
     }
   ]
 }
