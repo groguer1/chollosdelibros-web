@@ -89,6 +89,7 @@ const MENU = [
   ['/', 'Inicio'],
   ['/ofertas-kindle-hoy.html', 'Ofertas de hoy'],
   ['/mejor-kindle-comparativa.html', 'Qué Kindle comprar'],
+  ['/kindle-o-kobo.html', 'Kindle o Kobo'],
 ];
 
 function pagina({ slug, titulo, descripcion, h1, cuerpo, migas, jsonld = [], noindex = false }) {
@@ -299,6 +300,7 @@ ${fichas}
 <ul>${anteriores}</ul>
 <h2>Preguntas frecuentes</h2>
 ${faqHtml(faq)}
+<p>¿Dudas entre Kindle y Kobo? Lo explicamos en <a href="/kindle-o-kobo.html">Kindle o Kobo: cuál comprar</a>.</p>
 <p>Si ya tienes Kindle, aquí están las <a href="/ofertas-kindle-hoy.html">ofertas de ebooks de hoy</a>.</p>`;
 
   return pagina({
@@ -311,11 +313,36 @@ ${faqHtml(faq)}
 }
 
 // ---------- páginas de contenido ----------
-function paginasContenido() {
+// Precios en vivo dentro de los artículos de contenido/: {{precio:ASIN}} pone el precio de hoy
+// (o nada si la API no lo da), {{enlace:ASIN}} el enlace de afiliado y {{aviso-precios}} el aviso
+// obligatorio de Amazon con la hora. Los precios NO se escriben a mano en contenido/ (normas de Afiliados).
+async function preciosContenido(textos) {
+  const asins = [...new Set(textos.flatMap(t => [...t.matchAll(/\{\{precio:([A-Z0-9]{10})\}\}/g)].map(m => m[1])))];
+  const info = {};
+  for (let i = 0; i < asins.length; i += 10) {
+    try {
+      const j = await api('getItems', { itemIds: asins.slice(i, i + 10), itemIdType: 'ASIN', resources: ['offersV2.listings.price'] });
+      for (const it of j?.itemsResult?.items || []) info[it.asin] = precioDe(it);
+    } catch (e) { console.log(`AVISO precios de artículos: ${e.message}`); }
+  }
+  return info;
+}
+function rellenarPrecios(txt, info, cuando) {
+  const hay = /\{\{precio:/.test(txt) && Object.values(info).some(x => x.precio > 0);
+  return txt
+    .replace(/\{\{precio:([A-Z0-9]{10})\}\}/g, (_, a) => info[a]?.precio > 0 ? `<strong>${euros(info[a].precio)}</strong>` : 'consulta el precio en Amazon')
+    .replace(/\{\{enlace:([A-Z0-9]{10})\}\}/g, (_, a) => esc(enlaceDp(a)))
+    .replace(/\{\{aviso-precios\}\}/g, hay ? `<p class="aviso">${AVISO_PRECIOS} Precios de Amazon.es a las ${cuando}.</p>` : '');
+}
+
+async function paginasContenido() {
   const dir = path.join(RAIZ, 'contenido');
   const out = [];
-  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort()) {
-    const txt = fs.readFileSync(path.join(dir, f), 'utf8');
+  const ficheros = fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort();
+  const info = await preciosContenido(ficheros.map(f => fs.readFileSync(path.join(dir, f), 'utf8')));
+  const cuando = sello();
+  for (const f of ficheros) {
+    const txt = rellenarPrecios(fs.readFileSync(path.join(dir, f), 'utf8'), info, cuando);
     const m = txt.match(/^<!--meta\s*([\s\S]*?)-->\s*/);
     if (!m) throw new Error(`${f}: falta la cabecera <!--meta {...}-->`);
     const meta = JSON.parse(m[1]);
@@ -334,7 +361,7 @@ function paginasContenido() {
 async function main() {
   const escribir = (slug, html) => fs.writeFileSync(path.join(RAIZ, slug === 'index' ? 'index.html' : `${slug}.html`), html);
   const urls = [];
-  for (const p of paginasContenido()) { escribir(p.slug, p.html); if (!p.meta.noindex) urls.push(p.slug); }
+  for (const p of await paginasContenido()) { escribir(p.slug, p.html); if (!p.meta.noindex) urls.push(p.slug); }
   escribir('ofertas-kindle-hoy', await paginaOfertas()); urls.push('ofertas-kindle-hoy');
   escribir('mejor-kindle-comparativa', await paginaComparativa()); urls.push('mejor-kindle-comparativa');
   const hoy = hoyISO();
