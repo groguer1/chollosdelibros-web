@@ -1,0 +1,111 @@
+{
+  "_fuente": "Características leídas en la ficha de cada modelo de Amazon.es a través de la Creators API el 19/12/2026 y redactadas con nuestras palabras. Los precios NO van aquí: salen de la API en cada actualización.",
+  "lectores": [
+    {
+      "id": "kindle",
+      "nombre": "Kindle (última generación)",
+      "asin": "B0G4SHPH5K",
+      "asin_con_publicidad": "B0G4SHXZNZ",
+      "pantalla": "6\"",
+      "color": false,
+      "almacenamiento": "16 GB (hay versión de aluminio con 32 GB)",
+      "bateria": "hasta 6 semanas",
+      "agua": "no lo anuncia",
+      "luz_calida": "no lo anuncia",
+      "para_quien": "Quien lee novela y quiere gastar lo mínimo. Es el más pequeño y ligero.",
+      "puntos": [
+        "Pantalla sin reflejos de 6\" con brillo ajustable.",
+        "Batería reemplazable: el panel trasero se abre para cambiarla.",
+        "Se vende con publicidad en la pantalla de bloqueo o sin ella, a distinto precio."
+      ]
+    },
+    {
+      "id": "paperwhite",
+      "nombre": "Kindle Paperwhite (última generación)",
+      "asin": "B0GV5TP9KW",
+      "asin_con_publicidad": "B0GV5YVVCD",
+      "pantalla": "7\"",
+      "color": false,
+      "almacenamiento": "16 GB",
+      "bateria": "hasta 12 semanas",
+      "agua": "sí",
+      "luz_calida": "sí",
+      "para_quien": "La mayoría de lectores: pantalla más grande, luz cálida para leer de noche y resistente al agua.",
+      "puntos": [
+        "Pantalla de 7\" de alto contraste y luz cálida ajustable.",
+        "Resistente al agua, para leer en la piscina o en la bañera.",
+        "Hasta 12 semanas por carga, el doble que el Kindle básico.",
+        "Batería reemplazable."
+      ]
+    },
+    {
+      "id": "paperwhite-signature",
+      "nombre": "Kindle Paperwhite Signature Edition (última generación)",
+      "asin": "B0GV674LSF",
+      "pantalla": "7\"",
+      "color": false,
+      "almacenamiento": "32 GB",
+      "bateria": "hasta 12 semanas",
+      "agua": "sí",
+      "luz_calida": "sí, y la luz se regula sola",
+      "para_quien": "Quien quiere el Paperwhite con carcasa de aluminio, más memoria y luz que se ajusta sola.",
+      "puntos": [
+        "Lo mismo que el Paperwhite, con carcasa de aluminio y 32 GB.",
+        "La luz se regula sola según la del lugar.",
+        "Siempre sin publicidad."
+      ]
+    },
+    {
+      "id": "colorsoft",
+      "nombre": "Kindle Colorsoft (última generación)",
+      "asin": "B0GV642G9D",
+      "pantalla": "7\" en color",
+      "color": true,
+      "almacenamiento": "16 GB",
+      "bateria": "hasta 8 semanas",
+      "agua": "sí",
+      "luz_calida": "sí",
+      "para_quien": "Quien lee cómic, novela gráfica o libros ilustrados, o quiere subrayar en colores.",
+      "puntos": [
+        "Pantalla en color de 7\", pensada para cómics y libros ilustrados.",
+        "Subrayado en cinco colores y modo oscuro.",
+        "Dura menos por carga que el Paperwhite (8 semanas frente a 12).",
+        "Sin publicidad."
+      ]
+    },
+    {
+      "id": "scribe",
+      "nombre": "Kindle Scribe (última generación)",
+      "asin": "B0FC1XB22K",
+      "pantalla": "11\"",
+      "color": false,
+      "almacenamiento": "32 GB (también 16 GB sin luz frontal y 64 GB)",
+      "bateria": "semanas, sin cifra concreta",
+      "agua": "no lo anuncia",
+      "luz_calida": "sí, y el brillo se regula solo",
+      "para_quien": "Quien quiere escribir a mano: tomar notas, anotar PDF y documentos. Para leer novela solo, es más de lo que hace falta.",
+      "puntos": [
+        "Pantalla de 11\" y lápiz incluido que no necesita carga.",
+        "Cuaderno integrado y anotaciones sobre libros y documentos.",
+        "Importa documentos de Google Drive y OneDrive.",
+        "Existe también en color (Scribe Colorsoft), bastante más caro."
+      ]
+    }
+  ],
+  "anteriores": [
+    {
+      "id": "paperwhite-2024",
+      "nombre": "Kindle Paperwhite (modelo de 2024)",
+      "asin": "B0CFPWLGF2",
+      "sustituto": "paperwhite",
+      "resumen": "Pantalla de 7\", luz cálida, resistente al agua y hasta 12 semanas de batería. Es más grueso que el nuevo."
+    },
+    {
+      "id": "colorsoft-2024",
+      "nombre": "Kindle Colorsoft (modelo de 2024)",
+      "asin": "B0CX8MQF7R",
+      "sustituto": "colorsoft",
+      "resumen": "Pantalla en color de 7\", subrayado en color, resistente al agua y hasta 8 semanas de batería."
+    }
+  ]
+}

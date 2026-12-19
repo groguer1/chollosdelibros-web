@@ -1,0 +1,37 @@
+name: Regenerar la web con precios de Amazon
+
+on:
+  schedule:
+    # Cuatro veces al día: la licencia de la API no deja mostrar un precio de más de 24 h,
+    # y GitHub retrasa los cron horas. Si una pasada falla, la siguiente llega a tiempo.
+    - cron: '23 0,6,12,18 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: generar
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Generar
+        env:
+          AMAZON_CREDENTIAL_ID: ${{ secrets.AMAZON_CREDENTIAL_ID }}
+          AMAZON_SECRET: ${{ secrets.AMAZON_SECRET }}
+        run: node scripts/generar.js
+      - name: Publicar
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add -A
+          git diff --staged --quiet || git commit -m "Precios y ofertas $(date +'%d/%m/%Y %H:%M')"
+          git pull --rebase origin main
+          git push

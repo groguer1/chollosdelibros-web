@@ -1,0 +1,348 @@
+#!/usr/bin/env node
+// Genera la web entera de Chollos de Libros [19/12/2026].
+//
+//  · Páginas de contenido: contenido/<slug>.html, con una cabecera <!--meta {...}--> en JSON.
+//  · Páginas con datos de Amazon (ofertas y comparativa de lectores): se rellenan con la Creators API.
+//
+// NORMAS DE AMAZON QUE ESTE SCRIPT CUMPLE (licencia de la API, leída el 19/12/2026):
+//  · Precio con sello de fecha y hora y la exoneración literal (AVISO_PRECIOS).
+//  · Nada de la API se guarda más de 24 h: la web se regenera varias veces al día y, si la API
+//    falla, las páginas salen SIN precio (nunca con uno viejo).
+//  · Las imágenes no se copian: se enlazan a la URL que da la API en cada generación.
+//  · No se acumulan precios (nada de historial): la licencia lo prohíbe sin permiso por escrito.
+//  · Ni robots que lean amazon.es ni acortadores.
+//
+//   node scripts/generar.js            genera todo (con la API si hay credencial)
+//   node scripts/generar.js --sin-api  genera sin llamar a Amazon (páginas sin precio)
+
+const fs = require('fs');
+const path = require('path');
+
+const RAIZ = path.join(__dirname, '..');
+const DOMINIO = 'https://chollosdelibros.es';   // ⚠ pendiente de comprar
+const TAG = process.env.AMAZON_TAG || 'letrasespanol-21';
+const NODO_OFERTAS = '214982142031';
+const SIN_API = process.argv.includes('--sin-api');
+const AVISO_PRECIOS = 'Los precios y disponibilidad del Producto son precisos en la fecha y hora indicados y están sujetos a cambios.';
+const AVISO_AFILIADO = 'En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.';
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- utilidades ----------
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const euros = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+function sello(d = new Date()) {
+  const f = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).formatToParts(d);
+  const g = t => f.find(x => x.type === t).value;
+  return `${g('hour')}:${g('minute')} del ${g('day')}/${g('month')}/${g('year')}`;
+}
+const hoyISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+const enlaceDp = asin => `https://www.amazon.es/dp/${asin}?tag=${TAG}`;
+
+// ---------- API de Amazon ----------
+let _token;
+async function token() {
+  if (_token !== undefined) return _token;
+  let id = process.env.AMAZON_CREDENTIAL_ID, secreto = process.env.AMAZON_SECRET;
+  if (!id) {   // en local, la credencial del panel (fuera de este repo)
+    try { const c = require(path.join(RAIZ, '..', 'panel', 'credenciales.json')).amazon_creators_api; id = c.credential_id; secreto = c.secret; } catch {}
+  }
+  if (!id || !secreto || SIN_API) return (_token = null);
+  const r = await fetch('https://api.amazon.co.uk/auth/o2/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ grant_type: 'client_credentials', client_id: id, client_secret: secreto, scope: 'creatorsapi::default' }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!j.access_token) throw new Error(`token de Amazon: ${r.status} ${j.error || ''}`);
+  return (_token = j.access_token);
+}
+
+async function api(ruta, cuerpo) {
+  const tk = await token();
+  if (!tk) return null;
+  const r = await fetch(`https://creatorsapi.amazon/catalog/v1/${ruta}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json', 'x-marketplace': 'www.amazon.es' },
+    body: JSON.stringify({ partnerTag: TAG, marketplace: 'www.amazon.es', ...cuerpo }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if ((j.errors || []).some(e => e.code === 'NoResults')) return {};
+  if (!j.itemsResult && !j.searchResult) throw new Error(`${ruta}: ${r.status} ${JSON.stringify(j.errors || j).slice(0, 200)}`);
+  return j;
+}
+
+const RECURSOS = ['itemInfo.title', 'itemInfo.byLineInfo', 'itemInfo.contentInfo', 'browseNodeInfo.browseNodes',
+  'offersV2.listings.price', 'offersV2.listings.dealDetails', 'images.primary.medium'];
+
+function precioDe(it) {
+  const l = (it.offersV2?.listings || [])[0] || {};
+  const p = l.price || {};
+  const precio = p.money?.amount;
+  const antes = p.savingBasis?.money?.amount;
+  const etiqueta = p.savingBasis?.savingBasisTypeLabel || '';
+  return { precio, antes: antes > precio ? antes : null, etiqueta, oferta: !!l.dealDetails?.badge, fin: l.dealDetails?.endTime };
+}
+
+// ---------- plantilla común ----------
+const MENU = [
+  ['/', 'Inicio'],
+  ['/ofertas-kindle-hoy.html', 'Ofertas de hoy'],
+  ['/mejor-kindle-comparativa.html', 'Qué Kindle comprar'],
+];
+
+function pagina({ slug, titulo, descripcion, h1, cuerpo, migas, jsonld = [], noindex = false }) {
+  const url = slug === 'index' ? `${DOMINIO}/` : `${DOMINIO}/${slug}.html`;
+  const ruta = slug === 'index' ? '/' : `/${slug}.html`;
+  const menu = MENU.map(([h, t]) => `<a href="${h}"${h === ruta ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const migasHtml = migas ? `<p class="migas"><a href="/">Inicio</a> › ${migas.map(([h, t]) => h ? `<a href="${h}">${esc(t)}</a>` : esc(t)).join(' › ')}</p>` : '';
+  const ld = jsonld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n');
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(titulo)}</title>
+<meta name="description" content="${esc(descripcion)}">
+${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<link rel="canonical" href="${url}">
+<meta property="og:title" content="${esc(titulo)}">
+<meta property="og:description" content="${esc(descripcion)}">
+<meta property="og:url" content="${url}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+${ld}
+</head>
+<body>
+<header class="cabecera"><div class="envoltura">
+<a class="marca" href="/">Chollos de <span>Libros</span></a>
+<nav class="menu" aria-label="Principal">${menu}</nav>
+</div></header>
+<main class="envoltura">
+${migasHtml}
+${h1 ? `<h1>${esc(h1)}</h1>` : ''}
+${cuerpo}
+</main>
+<footer class="pie"><div class="envoltura">
+<nav><a href="/sobre.html">Quiénes somos</a><a href="/aviso-legal.html">Aviso legal</a><a href="/privacidad.html">Privacidad y cookies</a><a href="https://t.me/chollosdelibros" rel="noopener">Canal de Telegram</a></nav>
+<p>${AVISO_AFILIADO} Los enlaces a Amazon de esta web son de afiliado: si compras a través de ellos, Amazon nos paga una comisión y a ti no te cuesta más.</p>
+<p>Amazon, Kindle y Kindle Paperwhite son marcas de Amazon.com, Inc. o de sus filiales. Esta web no pertenece a Amazon.</p>
+</div></footer>
+</body>
+</html>
+`;
+}
+
+const migaLd = (pares) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [['/', 'Inicio'], ...pares].map(([h, t], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: DOMINIO + h })) });
+const faqLd = (faq) => ({ '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map(([p, r]) => ({ '@type': 'Question', name: p, acceptedAnswer: { '@type': 'Answer', text: r.replace(/<[^>]+>/g, '') } })) });
+const faqHtml = (faq) => `<div class="faq">${faq.map(([p, r]) => `<details><summary>${esc(p)}</summary><p>${r}</p></details>`).join('')}</div>`;
+
+// ---------- ofertas ----------
+const NO_GENERO = /^(custom stores|ebooks kindle( en español)?|libros|categorías|ofertas semanales|lee y escucha|tienda kindle)$/i;
+const nombre = n => { const m = String(n).match(/^([^,]+),\s*(.+)$/); return (m ? `${m[2]} ${m[1]}` : String(n)).trim(); };
+
+async function leerOfertas() {
+  const items = [];
+  for (let n = 1; n <= 10; n++) {
+    const j = await api('searchItems', { browseNodeId: NODO_OFERTAS, searchIndex: 'KindleStore', itemCount: 10, itemPage: n, resources: RECURSOS });
+    if (!j) return null;
+    const its = j.searchResult?.items || [];
+    items.push(...its);
+    if (its.length < 10) break;
+    await espera(1100);
+  }
+  const out = [];
+  for (const it of items) {
+    const idiomas = (it.itemInfo?.contentInfo?.languages?.displayValues || []).filter(x => /publicado/i.test(x.type || ''));
+    if (!idiomas.length || !idiomas.every(x => x.displayValue === 'Español')) continue;
+    const p = precioDe(it);
+    if (!p.oferta || !(p.precio > 0)) continue;
+    let pct = null;
+    if (/digital/i.test(p.etiqueta) && p.antes) pct = (p.antes - p.precio) / p.antes * 100;
+    // Mismo criterio que el canal: ≥50 % sobre el PVP digital, o ≤3 € si Amazon solo compara con el impreso.
+    if (!(pct >= 50) && !(p.precio <= 3)) continue;
+    const autores = (it.itemInfo?.byLineInfo?.contributors || []).filter(x => x.roleType === 'author').map(x => nombre(x.name));
+    const genero = (it.browseNodeInfo?.browseNodes || []).find(b => b.displayName && !NO_GENERO.test(b.displayName.trim()))?.displayName?.trim() || '';
+    out.push({
+      asin: it.asin,
+      titulo: (it.itemInfo?.title?.displayValue || '').replace(/\s*\((?:Castellano|Catalá|Galego)\s*-[^)]*\)\s*$/i, '').trim(),
+      autor: autores.join(', '),
+      genero, url: it.detailPageURL || enlaceDp(it.asin),
+      img: it.images?.primary?.medium?.url || '',
+      precio: p.precio, antes: /digital/i.test(p.etiqueta) ? p.antes : null, pct,
+    });
+  }
+  out.sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
+  return out;
+}
+
+function fichaLibro(l, cuando) {
+  const rebaja = l.pct ? `<span class="rebaja">-${Math.floor(l.pct)} %</span>` : '';
+  return `<article class="libro">
+<div class="portada">${l.img ? `<img src="${esc(l.img)}" alt="Portada de ${esc(l.titulo)}" loading="lazy">` : ''}</div>
+<h3>${esc(l.titulo)}</h3>
+<div class="autor">${esc(l.autor)}</div>
+${l.genero ? `<div class="nota">${esc(l.genero)}</div>` : ''}
+<div class="precio">${euros(l.precio)}${l.antes ? `<s>${euros(l.antes)}</s>` : ''}${rebaja}</div>
+<div class="sello">Precio en Amazon.es a las ${cuando}</div>
+<a class="boton" href="${esc(l.url)}" rel="sponsored noopener" target="_blank">Ver en Amazon</a>
+</article>`;
+}
+
+async function paginaOfertas() {
+  let libros = null;
+  try { libros = await leerOfertas(); } catch (e) { console.log(`AVISO ofertas: ${e.message}`); }
+  const cuando = sello();
+  let lista;
+  if (!libros) {
+    lista = `<p class="aviso">Ahora mismo no podemos consultar los precios de Amazon. Las ofertas del día también salen en nuestro <a href="https://t.me/chollosdelibros">canal de Telegram</a>.</p>`;
+  } else if (!libros.length) {
+    lista = `<p class="aviso">Hoy no hay ningún ebook en oferta que pase nuestro filtro (mitad de precio o menos sobre el precio digital, o 3 € como mucho). Vuelve mañana o síguenos en <a href="https://t.me/chollosdelibros">Telegram</a>.</p>`;
+  } else {
+    const grandes = libros.filter(l => l.pct), baratos = libros.filter(l => !l.pct);
+    lista = `<p class="aviso">${AVISO_PRECIOS} Lista actualizada a las ${cuando}.</p>`;
+    if (grandes.length) lista += `<h2>Rebajados a la mitad o más</h2><p>Comparados con el precio normal del ebook, no con el del libro en papel.</p><div class="rejilla">${grandes.map(l => fichaLibro(l, cuando)).join('')}</div>`;
+    if (baratos.length) lista += `<h2>Por 3 € o menos</h2><p>Amazon los compara con el libro en papel, así que no damos el porcentaje: lo que cuenta es que cuestan 3 € o menos.</p><div class="rejilla">${baratos.map(l => fichaLibro(l, cuando)).join('')}</div>`;
+  }
+  const faq = [
+    ['¿Cuánto duran las ofertas Kindle?', 'Las ofertas flash de Amazon suelen durar un día y acaban a medianoche. Por eso esta página se actualiza varias veces al día: un libro que hoy está aquí puede no estar mañana.'],
+    ['¿Por qué no sale el descuento que pone Amazon?', 'Amazon a menudo calcula el descuento contra el precio del libro en papel, y así un ebook parece rebajado un 80 % cuando su precio digital apenas ha bajado. Aquí el porcentaje se calcula solo contra el precio normal del ebook.'],
+    ['¿Hace falta tener un Kindle para leerlos?', 'No. Los ebooks de Amazon se leen también en la aplicación Kindle del móvil, la tableta o el ordenador, que es gratuita. Si estás pensando en comprar un lector, tienes nuestra <a href="/mejor-kindle-comparativa.html">comparativa de modelos Kindle</a>.'],
+  ];
+  const cuerpo = `<p class="entradilla">Ebooks en español rebajados hoy en Amazon.es, con el precio de verdad. Solo entran los que cuestan la mitad o menos de su precio digital normal, o 3 € como mucho.</p>
+${lista}
+<h2>Preguntas frecuentes</h2>
+${faqHtml(faq)}
+<p>¿Prefieres que te lleguen al móvil? Las publicamos también en el <a href="https://t.me/chollosdelibros">canal de Telegram</a>.</p>`;
+  return pagina({
+    slug: 'ofertas-kindle-hoy', titulo: 'Ofertas Kindle de hoy: ebooks rebajados en español',
+    descripcion: 'Ebooks en español en oferta hoy en Amazon.es, a mitad de precio o menos sobre su precio digital, o por 3 € o menos. Se actualiza varias veces al día.',
+    h1: 'Ofertas Kindle de hoy', cuerpo, migas: [[null, 'Ofertas de hoy']],
+    jsonld: [migaLd([['/ofertas-kindle-hoy.html', 'Ofertas de hoy']]), faqLd(faq)],
+  });
+}
+
+// ---------- comparativa de lectores ----------
+async function paginaComparativa() {
+  const datos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'lectores.json'), 'utf8'));
+  const asins = [...datos.lectores.flatMap(l => [l.asin, l.asin_con_publicidad].filter(Boolean)), ...datos.anteriores.map(a => a.asin)];
+  const info = {};
+  try {
+    const j = await api('getItems', { itemIds: asins, itemIdType: 'ASIN', resources: ['itemInfo.title', 'offersV2.listings.price', 'images.primary.medium'] });
+    for (const it of j?.itemsResult?.items || []) info[it.asin] = { ...precioDe(it), url: it.detailPageURL, img: it.images?.primary?.medium?.url };
+  } catch (e) { console.log(`AVISO comparativa: ${e.message}`); }
+  const cuando = sello();
+  const hayPrecios = Object.values(info).some(x => x.precio > 0);
+  const precioTxt = (asin) => {
+    const x = info[asin];
+    if (!x || !(x.precio > 0)) return '';
+    return `${euros(x.precio)}${x.antes ? ` <s>${euros(x.antes)}</s>` : ''}`;
+  };
+  const url = asin => esc(info[asin]?.url || enlaceDp(asin));
+
+  const filas = datos.lectores.map(l => `<tr><th scope="row"><a href="#${l.id}">${esc(l.nombre.replace(' (última generación)', ''))}</a></th><td>${esc(l.pantalla)}</td><td>${esc(l.almacenamiento.split(' (')[0])}</td><td>${esc(l.bateria)}</td><td${l.agua === 'sí' ? ' class="si"' : ''}>${esc(l.agua)}</td><td>${esc(l.luz_calida.split(',')[0])}</td>${hayPrecios ? `<td>${precioTxt(l.asin) || '—'}</td>` : ''}</tr>`).join('');
+
+  const fichas = datos.lectores.map(l => {
+    const x = info[l.asin] || {};
+    const pub = l.asin_con_publicidad && info[l.asin_con_publicidad]?.precio > 0 && x.precio > 0
+      ? `<p>Con publicidad en la pantalla de bloqueo cuesta ${euros(info[l.asin_con_publicidad].precio)}: ${euros(x.precio - info[l.asin_con_publicidad].precio)} menos que sin ella. <a href="${url(l.asin_con_publicidad)}" rel="sponsored noopener" target="_blank">Ver la versión con publicidad</a>.</p>` : '';
+    return `<section class="lector" id="${l.id}">
+<div class="foto">${x.img ? `<img src="${esc(x.img)}" alt="${esc(l.nombre)}" loading="lazy">` : ''}</div>
+<div>
+<h3>${esc(l.nombre)}</h3>
+<p><strong>Para quién:</strong> ${esc(l.para_quien)}</p>
+<ul>${l.puntos.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+${x.precio > 0 ? `<p class="precio">${precioTxt(l.asin)}</p><p class="sello">Precio en Amazon.es a las ${cuando}, versión sin publicidad.</p>` : ''}
+${pub}
+<a class="boton" href="${url(l.asin)}" rel="sponsored noopener" target="_blank">${x.precio > 0 ? 'Ver en Amazon' : 'Ver precio en Amazon'}</a>
+</div>
+</section>`;
+  }).join('');
+
+  const anteriores = datos.anteriores.map(a => {
+    const x = info[a.asin] || {}, nuevo = info[datos.lectores.find(l => l.id === a.sustituto).asin] || {};
+    const comp = x.precio > 0 && nuevo.precio > 0
+      ? (x.precio < nuevo.precio ? ` Ahora mismo cuesta ${euros(nuevo.precio - x.precio)} menos que el modelo nuevo.` : ' Ahora mismo no sale más barato que el modelo nuevo, así que no compensa.') : '';
+    return `<li><strong>${esc(a.nombre)}</strong>: ${esc(a.resumen)}${comp} ${x.precio > 0 ? `<span class="precio" style="font-size:16px">${precioTxt(a.asin)}</span> ` : ''}<a href="${url(a.asin)}" rel="sponsored noopener" target="_blank">Ver en Amazon</a></li>`;
+  }).join('');
+
+  const faq = [
+    ['¿Qué diferencia hay entre el Kindle y el Kindle Paperwhite?', 'El Paperwhite tiene la pantalla más grande (7" frente a 6"), luz cálida para leer de noche, es resistente al agua y su batería dura el doble (hasta 12 semanas frente a 6). El Kindle básico es más pequeño, más ligero y más barato.'],
+    ['¿Merece la pena el Kindle sin publicidad?', 'La publicidad solo sale en la pantalla de bloqueo y en la de inicio, no dentro de los libros. Si la diferencia de precio te parece poca, el modelo sin publicidad es más cómodo; si no, el que la lleva lee igual.'],
+    ['¿Qué Kindle es mejor para cómics?', 'El Kindle Colorsoft, que tiene la pantalla en color. Para leer novela no aporta nada frente al Paperwhite y su batería dura menos.'],
+    ['¿Y el Kindle Scribe?', 'Es para escribir: tiene pantalla de 11" y viene con lápiz para tomar notas y anotar documentos. Si solo vas a leer novela, es más grande y caro de lo que necesitas.'],
+  ];
+
+  const cuerpo = `<p class="entradilla">Amazon vende ahora cinco lectores Kindle distintos. Te explicamos en qué se diferencian y cuál encaja con lo que lees, con el precio de hoy.</p>
+<p class="fecha">Actualizado el ${hoyISO().split('-').reverse().join('/')}. Las características salen de las fichas de Amazon.es; no hemos probado los aparatos.</p>
+<h2>La respuesta corta</h2>
+<ul>
+<li><strong>Si lees novela y quieres el más barato:</strong> el <a href="#kindle">Kindle básico</a>.</li>
+<li><strong>Si no sabes cuál elegir:</strong> el <a href="#paperwhite">Kindle Paperwhite</a>. Pantalla más grande, luz cálida, resistente al agua y el doble de batería.</li>
+<li><strong>Si lees cómic o libros ilustrados:</strong> el <a href="#colorsoft">Kindle Colorsoft</a>.</li>
+<li><strong>Si quieres escribir a mano y anotar documentos:</strong> el <a href="#scribe">Kindle Scribe</a>.</li>
+</ul>
+<h2>Los cinco modelos, comparados</h2>
+${hayPrecios ? `<p class="aviso">${AVISO_PRECIOS} Precios de Amazon.es a las ${cuando}, versión sin publicidad.</p>` : ''}
+<div class="tabla-scroll"><table>
+<thead><tr><th>Modelo</th><th>Pantalla</th><th>Memoria</th><th>Batería</th><th>Resistente al agua</th><th>Luz cálida</th>${hayPrecios ? '<th>Precio hoy</th>' : ''}</tr></thead>
+<tbody>${filas}</tbody></table></div>
+<p>«No lo anuncia» quiere decir que la ficha de Amazon no lo dice, no que hayamos comprobado que no lo tiene.</p>
+<h2>Cada modelo, en detalle</h2>
+${fichas}
+<h2>Los modelos anteriores, todavía a la venta</h2>
+<p>Amazon sigue vendiendo algunos modelos de 2024. Son algo más gruesos que los nuevos y a veces bastante más baratos.</p>
+<ul>${anteriores}</ul>
+<h2>Preguntas frecuentes</h2>
+${faqHtml(faq)}
+<p>¿Ya tienes Kindle? Mira las <a href="/ofertas-kindle-hoy.html">ofertas de ebooks de hoy</a>.</p>`;
+
+  return pagina({
+    slug: 'mejor-kindle-comparativa', titulo: 'Qué Kindle comprar: comparativa de los modelos de Amazon',
+    descripcion: 'Kindle, Paperwhite, Colorsoft y Scribe comparados: pantalla, batería, agua y luz cálida, con el precio de hoy en Amazon.es y cuál conviene según lo que lees.',
+    h1: 'Qué Kindle comprar: los modelos comparados', cuerpo,
+    migas: [[null, 'Qué Kindle comprar']],
+    jsonld: [migaLd([['/mejor-kindle-comparativa.html', 'Qué Kindle comprar']]), faqLd(faq)],
+  });
+}
+
+// ---------- páginas de contenido ----------
+function paginasContenido() {
+  const dir = path.join(RAIZ, 'contenido');
+  const out = [];
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort()) {
+    const txt = fs.readFileSync(path.join(dir, f), 'utf8');
+    const m = txt.match(/^<!--meta\s*([\s\S]*?)-->\s*/);
+    if (!m) throw new Error(`${f}: falta la cabecera <!--meta {...}-->`);
+    const meta = JSON.parse(m[1]);
+    const slug = f.replace(/\.html$/, '');
+    const jsonld = [];
+    if (meta.miga) jsonld.push(migaLd(meta.miga));
+    if (meta.faq) jsonld.push(faqLd(meta.faq));
+    if (meta.articulo) jsonld.push({ '@context': 'https://schema.org', '@type': 'Article', headline: meta.h1, datePublished: meta.articulo, dateModified: meta.modificado || meta.articulo, inLanguage: 'es', mainEntityOfPage: `${DOMINIO}/${slug}.html` });
+    const cuerpo = txt.slice(m[0].length) + (meta.faq ? `<h2>Preguntas frecuentes</h2>${faqHtml(meta.faq)}` : '');
+    out.push({ slug, meta, html: pagina({ slug, titulo: meta.titulo, descripcion: meta.descripcion, h1: meta.h1, cuerpo, migas: meta.miga ? meta.miga.map(([h, t], i, a) => [i === a.length - 1 ? null : h, t]) : null, jsonld, noindex: !!meta.noindex }) });
+  }
+  return out;
+}
+
+// ---------- principal ----------
+async function main() {
+  const escribir = (slug, html) => fs.writeFileSync(path.join(RAIZ, slug === 'index' ? 'index.html' : `${slug}.html`), html);
+  const urls = [];
+  for (const p of paginasContenido()) { escribir(p.slug, p.html); if (!p.meta.noindex) urls.push(p.slug); }
+  escribir('ofertas-kindle-hoy', await paginaOfertas()); urls.push('ofertas-kindle-hoy');
+  escribir('mejor-kindle-comparativa', await paginaComparativa()); urls.push('mejor-kindle-comparativa');
+  const hoy = hoyISO();
+  fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(s => `<url><loc>${s === 'index' ? DOMINIO + '/' : `${DOMINIO}/${s}.html`}</loc><lastmod>${hoy}</lastmod></url>`).join('\n')}
+</urlset>
+`);
+  console.log(`Generadas ${urls.length} páginas del sitemap. Precios a las ${sello()}${_token ? '' : ' (SIN API: páginas sin precio)'}.`);
+}
+
+main().catch(e => { console.error(e); process.exit(1); });

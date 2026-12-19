@@ -1,0 +1,86 @@
+/* Chollos de Libros — hoja única */
+:root{
+  --papel:#fbf8f3; --tinta:#1f1d1a; --suave:#5f5a52; --linea:#e6dfd3;
+  --acento:#b4472b; --acento-oscuro:#8f3620; --verde:#2f6b4f; --caja:#ffffff;
+  --radio:10px; --ancho:1080px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);
+  font:17px/1.65 Georgia,"Iowan Old Style","Times New Roman",serif}
+a{color:var(--acento)}
+a:hover{color:var(--acento-oscuro)}
+img{max-width:100%;height:auto}
+.envoltura{max-width:var(--ancho);margin:0 auto;padding:0 20px}
+.estrecho{max-width:760px}
+
+/* cabecera */
+.cabecera{border-bottom:1px solid var(--linea);background:#fff}
+.cabecera .envoltura{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.marca{font:700 21px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tinta);text-decoration:none;letter-spacing:-.3px}
+.marca span{color:var(--acento)}
+.menu{display:flex;gap:18px;flex-wrap:wrap;font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+.menu a{color:var(--tinta);text-decoration:none}
+.menu a:hover,.menu a[aria-current]{color:var(--acento)}
+
+/* textos */
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.3px}
+h1{font-size:34px;margin:34px 0 10px}
+h2{font-size:25px;margin:40px 0 12px}
+h3{font-size:19px;margin:26px 0 8px}
+.entradilla{font-size:19px;color:var(--suave);margin-top:0}
+.migas{font:14px system-ui,sans-serif;color:var(--suave);margin-top:18px}
+.migas a{color:var(--suave)}
+.fecha{font:14px system-ui,sans-serif;color:var(--suave)}
+
+/* aviso de afiliado y de precios */
+.aviso{font:14px/1.5 system-ui,sans-serif;color:var(--suave);background:#f3eee5;border-left:3px solid var(--acento);padding:10px 14px;border-radius:6px;margin:18px 0}
+
+/* rejilla de libros */
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin:20px 0}
+.libro{background:var(--caja);border:1px solid var(--linea);border-radius:var(--radio);padding:14px;display:flex;flex-direction:column;gap:6px}
+.libro .portada{display:flex;justify-content:center;align-items:center;height:170px;margin-bottom:6px}
+.libro .portada img{max-height:170px;width:auto;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.libro h3{font-size:16px;margin:0}
+.libro .autor{font:14px system-ui,sans-serif;color:var(--suave)}
+.libro .nota{font:13px system-ui,sans-serif;color:var(--suave)}
+.precio{font:700 20px system-ui,sans-serif;color:var(--verde)}
+.precio s{font-weight:400;font-size:14px;color:var(--suave);margin-left:6px}
+.rebaja{display:inline-block;font:700 12px system-ui,sans-serif;background:var(--acento);color:#fff;border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+.sello{font:12px system-ui,sans-serif;color:var(--suave)}
+.boton{display:inline-block;margin-top:auto;background:var(--acento);color:#fff;text-decoration:none;font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:7px;text-align:center}
+.boton:hover{background:var(--acento-oscuro);color:#fff}
+.boton.secundario{background:#fff;color:var(--acento);border:1px solid var(--acento)}
+
+/* tablas */
+.tabla-scroll{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;background:#fff;font:15px/1.45 system-ui,sans-serif}
+th,td{border:1px solid var(--linea);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:#f3eee5}
+td.si{color:var(--verde);font-weight:600}
+
+/* fichas de lector */
+.lector{display:grid;grid-template-columns:150px 1fr;gap:20px;background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:18px;margin:18px 0}
+.lector .foto{display:flex;align-items:flex-start;justify-content:center}
+.lector h3{margin-top:0}
+.lector ul{margin:6px 0 10px;padding-left:20px}
+@media (max-width:600px){.lector{grid-template-columns:1fr}.lector .foto{max-height:180px}h1{font-size:28px}}
+
+/* tarjetas de portada */
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin:20px 0}
+.tarjeta{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:20px;text-decoration:none;color:var(--tinta)}
+.tarjeta:hover{border-color:var(--acento)}
+.tarjeta h3{margin:0 0 6px;color:var(--acento)}
+.tarjeta p{margin:0;font-size:16px;color:var(--suave)}
+
+/* pasos de guía */
+.pasos{counter-reset:paso;list-style:none;padding:0}
+.pasos li{counter-increment:paso;position:relative;padding-left:44px;margin:14px 0}
+.pasos li::before{content:counter(paso);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--acento);color:#fff;font:700 15px/30px system-ui,sans-serif;text-align:center}
+.faq details{background:#fff;border:1px solid var(--linea);border-radius:8px;padding:12px 16px;margin:10px 0}
+.faq summary{cursor:pointer;font:600 16px system-ui,sans-serif}
+
+/* pie */
+.pie{border-top:1px solid var(--linea);margin-top:60px;padding:28px 0;font:14px/1.6 system-ui,sans-serif;color:var(--suave);background:#fff}
+.pie a{color:var(--suave)}
+.pie nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}

@@ -1,0 +1,41 @@
+# Chollos de Libros (web) — chollosdelibros.es
+
+Web hermana del canal https://t.me/chollosdelibros: ofertas Kindle del día y comparativas de lectores,
+con precio de la Creators API de Amazon. Empezada el 19/12/2026. **Todavía NO publicada**: sin remoto y
+sin dominio. No subirla a GitHub Pages antes de tener el dominio (se indexaría la dirección github.io).
+
+## Cómo se genera
+`node scripts/generar.js` (en local lee la credencial de `../panel/credenciales.json`; en GitHub, de los
+secretos `AMAZON_CREDENTIAL_ID` y `AMAZON_SECRET`). `--sin-api` genera sin precios.
+- Páginas de texto: `contenido/<slug>.html` con cabecera `<!--meta {json}-->` (titulo, descripcion, h1,
+  miga, faq, articulo, noindex). El script las envuelve con cabecera, menú y pie.
+- Ofertas: nodo de ofertas Kindle, mismo criterio que el canal (≥50 % sobre el PVP digital o ≤3 €).
+- Comparativa: `datos/lectores.json` (características redactadas por nosotros) + precio de la API.
+- Vista local: `preview_start` → `chollosdelibros-web` (puerto 4180).
+
+## Normas de Amazon que NO se tocan (leídas el 19/12/2026)
+- **El dominio no puede llevar «kindle» ni otra marca de Amazon** (Requisitos de participación 1(g)).
+- Precio siempre con fecha y hora y la frase literal: «Los precios y disponibilidad del Producto son
+  precisos en la fecha y hora indicados y están sujetos a cambios.»
+- Nada de la API guardado más de 24 h: el workflow regenera 4 veces al día y, si la API falla, las
+  páginas salen SIN precio. Las imágenes se enlazan, no se copian.
+- **Prohibido el historial de precios** sin permiso escrito de Amazon (licencia 2(e)).
+- Nada de robots que lean amazon.es. Sin acortadores. `rel="sponsored"` en los enlaces.
+
+## Pendiente antes de publicar
+1. David compra **chollosdelibros.es** (libre el 19/12 según DNS; se confirma al comprar).
+2. Correo info@ del dominio y ponerlo en `contenido/aviso-legal.html` (hoy dice PENDIENTE).
+3. Dar de alta la web como sitio en Amazon Afiliados y, si se quiere medir aparte, un ID de
+   seguimiento propio (variable `AMAZON_TAG`; hoy usa `letrasespanol-21`).
+4. Crear el repo, los secretos, activar Pages con el dominio, `CNAME`, Search Console y sitemap.
+
+## Contenido siguiente (de `pc_ideas`, 19/12)
+- **Guía «pasar EPUB al Kindle»**: en `borradores/`. Sin escribir: la ayuda de Amazon no carga desde
+  aquí (503 y bloqueo en Chrome) y no se escribe de memoria. Hace falta que David abra la página de
+  ayuda de «Enviar a Kindle» y la pase, o leerla cuando cargue.
+- Kindle vs Kobo (Kobo se vende en Amazon; specs de la API, ayuda de Kobo en help.kobo.com/hc/es;
+  las fichas de kobo.com dan 403).
+- Generaciones de Kindle, Kindle con o sin publicidad, Kindle para niños, para PDF y cómics.
+- Ofertas por género y «cuándo hay ofertas Kindle» (Prime Day, Black Friday, Día del Libro).
+- Ojo: las fichas de Amazon de 2026 hablan de «Kindle+»; comprobar si sustituye a Kindle Unlimited
+  antes de escribir nada de suscripciones.
