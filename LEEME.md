@@ -1,8 +1,7 @@
 # Chollos de Libros (web) — chollosdelibros.es
 
 Web hermana del canal https://t.me/chollosdelibros: ofertas Kindle del día y comparativas de lectores,
-con precio de la Creators API de Amazon. Empezada el 19/12/2026. **Todavía NO publicada**: sin remoto y
-sin dominio. No subirla a GitHub Pages antes de tener el dominio (se indexaría la dirección github.io).
+con precio de la Creators API de Amazon. Empezada el 19/12/2026 y **publicada desde el 19/12** (repo `groguer1/chollosdelibros-web`, GitHub Pages, https activo). El workflow regenera precios y ofertas 4 veces al día.
 
 ## Cómo se genera
 `node scripts/generar.js` (en local lee la credencial de `../panel/credenciales.json`; en GitHub, de los
@@ -30,7 +29,12 @@ secretos `AMAZON_CREDENTIAL_ID` y `AMAZON_SECRET`). `--sin-api` genera sin preci
    seguimiento propio (variable `AMAZON_TAG`; hoy usa `letrasespanol-21`).
 4. Crear el repo, los secretos, activar Pages con el dominio, `CNAME`, Search Console y sitemap.
 
+## Artículos publicados
+- `kindle-o-kobo.html` (19/12) · `kindle-paperwhite-o-colorsoft.html` (21/12, de las fichas de Amazon por la API).
+
 ## Contenido siguiente (de `pc_ideas`, 19/12)
+- ⛔ **«Kindle con o sin publicidad»** tiene mucha demanda (43 ideas el 21/12) pero **no se escribe hasta tener fuente oficial**: la ayuda de Amazon da 503, la ficha de la API solo dice «Con publicidad» en el título y la única página oficial que carga (Amazon Ads, 24/04/2026) habla de la pantalla de bloqueo **solo en EE. UU.** Las guías de terceros dicen que se quita pagando la diferencia: no es fuente.
+- Siguientes con demanda (21/12): «kindle para niños» (35 ideas: cuál, configurarlo, precio) y «kindle paperwhite o kindle básico».
 - **Guía «pasar EPUB al Kindle»**: en `_borradores/` (con guion bajo para que GitHub Pages no lo publique; el 21/12 se vio que `borradores/` salía en la web). Sin escribir: la ayuda de Amazon no carga desde
   aquí (503 y bloqueo en Chrome) y no se escribe de memoria. Hace falta que David abra la página de
   ayuda de «Enviar a Kindle» y la pase, o leerla cuando cargue.
