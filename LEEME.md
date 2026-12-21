@@ -31,7 +31,7 @@ secretos `AMAZON_CREDENTIAL_ID` y `AMAZON_SECRET`). `--sin-api` genera sin preci
 4. Crear el repo, los secretos, activar Pages con el dominio, `CNAME`, Search Console y sitemap.
 
 ## Contenido siguiente (de `pc_ideas`, 19/12)
-- **Guía «pasar EPUB al Kindle»**: en `borradores/`. Sin escribir: la ayuda de Amazon no carga desde
+- **Guía «pasar EPUB al Kindle»**: en `_borradores/` (con guion bajo para que GitHub Pages no lo publique; el 21/12 se vio que `borradores/` salía en la web). Sin escribir: la ayuda de Amazon no carga desde
   aquí (503 y bloqueo en Chrome) y no se escribe de memoria. Hace falta que David abra la página de
   ayuda de «Enviar a Kindle» y la pase, o leerla cuando cargue.
 - Kindle vs Kobo (Kobo se vende en Amazon; specs de la API, ayuda de Kobo en help.kobo.com/hc/es;
