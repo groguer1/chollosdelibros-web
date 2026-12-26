@@ -302,6 +302,7 @@ ${fichas}
 ${faqHtml(faq)}
 <p>¿Dudas entre Kindle y Kobo? Lo explicamos en <a href="/kindle-o-kobo.html">Kindle o Kobo: cuál comprar</a>.</p>
 <p>¿Dudas entre el Paperwhite y el Colorsoft? Lo explicamos en <a href="/kindle-paperwhite-o-colorsoft.html">Kindle Paperwhite o Colorsoft</a>.</p>
+<p>¿Es para un niño? Mira <a href="/kindle-para-ninos.html">Kindle para niños: qué modelo comprar</a>.</p>
 <p>Si ya tienes Kindle, aquí están las <a href="/ofertas-kindle-hoy.html">ofertas de ebooks de hoy</a>.</p>`;
 
   return pagina({
