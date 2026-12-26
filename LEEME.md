@@ -34,7 +34,8 @@ secretos `AMAZON_CREDENTIAL_ID` y `AMAZON_SECRET`). `--sin-api` genera sin preci
 
 ## Contenido siguiente (de `pc_ideas`, 19/12)
 - ⛔ **«Kindle con o sin publicidad»** tiene mucha demanda (43 ideas el 21/12) pero **no se escribe hasta tener fuente oficial**: la ayuda de Amazon da 503, la ficha de la API solo dice «Con publicidad» en el título y la única página oficial que carga (Amazon Ads, 24/04/2026) habla de la pantalla de bloqueo **solo en EE. UU.** Las guías de terceros dicen que se quita pagando la diferencia: no es fuente.
-- Siguientes con demanda (21/12): «kindle para niños» (35 ideas: cuál, configurarlo, precio) y «kindle paperwhite o kindle básico».
+- ✅ `kindle-para-ninos.html` (26/12). Si la gama Kindle Kids llega a Amazon.es, actualizarla.
+- Siguiente con demanda: «kindle paperwhite o kindle básico».
 - **Guía «pasar EPUB al Kindle»**: en `_borradores/` (con guion bajo para que GitHub Pages no lo publique; el 21/12 se vio que `borradores/` salía en la web). Sin escribir: la ayuda de Amazon no carga desde
   aquí (503 y bloqueo en Chrome) y no se escribe de memoria. Hace falta que David abra la página de
   ayuda de «Enviar a Kindle» y la pase, o leerla cuando cargue.
