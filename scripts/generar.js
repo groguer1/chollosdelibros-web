@@ -19,7 +19,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RAIZ = path.join(__dirname, '..');
-const DOMINIO = 'https://chollosdelibros.es';   // ⚠ pendiente de comprar
+const DOMINIO = 'https://chollosdelibros.es';
 const TAG = process.env.AMAZON_TAG || 'letrasespanol-21';
 const NODO_OFERTAS = '214982142031';
 const SIN_API = process.argv.includes('--sin-api');
@@ -57,7 +57,20 @@ async function token() {
   return (_token = j.access_token);
 }
 
+// Amazon admite más o menos una consulta por segundo. Todas pasan por aquí: se espacian y, si aun así
+// contesta 429, se reintenta. Sin esto, al crecer los artículos la página de ofertas salía vacía (26/12/2026).
+let _ultima = 0;
 async function api(ruta, cuerpo) {
+  for (let intento = 1; ; intento++) {
+    const falta = _ultima + 1200 - Date.now();
+    if (falta > 0) await espera(falta);
+    _ultima = Date.now();
+    try { return await pedir(ruta, cuerpo); }
+    catch (e) { if (intento >= 4 || !/: 429 /.test(e.message)) throw e; await espera(2000 * intento); }
+  }
+}
+
+async function pedir(ruta, cuerpo) {
   const tk = await token();
   if (!tk) return null;
   const r = await fetch(`https://creatorsapi.amazon/catalog/v1/${ruta}`, {
@@ -154,7 +167,6 @@ async function leerOfertas() {
     const its = j.searchResult?.items || [];
     items.push(...its);
     if (its.length < 10) break;
-    await espera(1100);
   }
   const out = [];
   for (const it of items) {
@@ -300,9 +312,7 @@ ${fichas}
 <ul>${anteriores}</ul>
 <h2>Preguntas frecuentes</h2>
 ${faqHtml(faq)}
-<p>¿Dudas entre Kindle y Kobo? Lo explicamos en <a href="/kindle-o-kobo.html">Kindle o Kobo: cuál comprar</a>.</p>
-<p>¿Dudas entre el Paperwhite y el Colorsoft? Lo explicamos en <a href="/kindle-paperwhite-o-colorsoft.html">Kindle Paperwhite o Colorsoft</a>.</p>
-<p>¿Es para un niño? Mira <a href="/kindle-para-ninos.html">Kindle para niños: qué modelo comprar</a>.</p>
+<h2>Más guías</h2><div class="tarjetas">${tarjetas(guias())}</div>
 <p>Si ya tienes Kindle, aquí están las <a href="/ofertas-kindle-hoy.html">ofertas de ebooks de hoy</a>.</p>`;
 
   return pagina({
@@ -337,12 +347,24 @@ function rellenarPrecios(txt, info, cuando) {
     .replace(/\{\{aviso-precios\}\}/g, hay ? `<p class="aviso">${AVISO_PRECIOS} Precios de Amazon.es a las ${cuando}.</p>` : '');
 }
 
+// Las guías se enlazan solas: portada ({{guias}}), «Más guías» al pie de cada artículo y comparativa.
+// Basta con que la cabecera del artículo lleve "tarjeta" y "resumen".
+function guias() {
+  const dir = path.join(RAIZ, 'contenido');
+  return fs.readdirSync(dir).filter(f => f.endsWith('.html')).map(f => {
+    const m = fs.readFileSync(path.join(dir, f), 'utf8').match(/^<!--meta\s*([\s\S]*?)-->/);
+    return { slug: f.replace(/\.html$/, ''), ...JSON.parse(m[1]) };
+  }).filter(g => g.tarjeta).sort((a, b) => b.articulo.localeCompare(a.articulo) || a.slug.localeCompare(b.slug));
+}
+const tarjetas = (l) => l.map(g => `<a class="tarjeta" href="/${g.slug}.html"><h3>${esc(g.tarjeta)}</h3><p>${esc(g.resumen)}</p></a>`).join('\n');
+
 async function paginasContenido() {
   const dir = path.join(RAIZ, 'contenido');
   const out = [];
   const ficheros = fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort();
   const info = await preciosContenido(ficheros.map(f => fs.readFileSync(path.join(dir, f), 'utf8')));
   const cuando = sello();
+  const lista = guias();
   for (const f of ficheros) {
     const txt = rellenarPrecios(fs.readFileSync(path.join(dir, f), 'utf8'), info, cuando);
     const m = txt.match(/^<!--meta\s*([\s\S]*?)-->\s*/);
@@ -353,7 +375,8 @@ async function paginasContenido() {
     if (meta.miga) jsonld.push(migaLd(meta.miga));
     if (meta.faq) jsonld.push(faqLd(meta.faq));
     if (meta.articulo) jsonld.push({ '@context': 'https://schema.org', '@type': 'Article', headline: meta.h1, datePublished: meta.articulo, dateModified: meta.modificado || meta.articulo, inLanguage: 'es', mainEntityOfPage: `${DOMINIO}/${slug}.html` });
-    const cuerpo = txt.slice(m[0].length) + (meta.faq ? `<h2>Preguntas frecuentes</h2>${faqHtml(meta.faq)}` : '');
+    const cuerpo = txt.slice(m[0].length).replace('{{guias}}', () => tarjetas(lista)) + (meta.faq ? `<h2>Preguntas frecuentes</h2>${faqHtml(meta.faq)}` : '')
+      + (meta.articulo ? `<h2>Más guías</h2><div class="tarjetas">${tarjetas(lista.filter(g => g.slug !== slug))}</div>` : '');
     out.push({ slug, meta, html: pagina({ slug, titulo: meta.titulo, descripcion: meta.descripcion, h1: meta.h1, cuerpo, migas: meta.miga ? meta.miga.map(([h, t], i, a) => [i === a.length - 1 ? null : h, t]) : null, jsonld, noindex: !!meta.noindex }) });
   }
   return out;

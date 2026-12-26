@@ -32,6 +32,15 @@ secretos `AMAZON_CREDENTIAL_ID` y `AMAZON_SECRET`). `--sin-api` genera sin preci
 ## Artículos publicados
 - `kindle-o-kobo.html` (19/12) · `kindle-paperwhite-o-colorsoft.html` (21/12, de las fichas de Amazon por la API).
 
+- 26/12: `kindle-para-ninos.html`, `kindle-basico-o-paperwhite.html`, `libro-electronico-que-no-sea-kindle.html`, `kindle-para-escribir.html`.
+- **Ritmo desde el 26/12/2026: tres guías por semana** (David: «cómo pretendes hacerla subir si no la alimentas»). No pelear «chollos libros» ni «mejor ebook» (Chollometro, Xataka); sí búsquedas concretas de quien va a comprar.
+- Toda guía nueva lleva `tarjeta` y `resumen` en la cabecera: con eso sale sola en la portada, en la comparativa y en «Más guías».
+
+## Siguientes guías, por orden (de `pc_ideas`, 26/12)
+1. Libro electrónico con botones · 2. Libro electrónico para cómics y manga · 3. Libro electrónico resistente al agua
+4. Kindle Scribe o Kobo Elipsa 2E · 5. Kindle Paperwhite o Kobo Clara · 6. Paperwhite o Signature Edition · 7. Funda para cada modelo de Kindle (la lista de modelos y generaciones, solo con fuente)
+8. Libro electrónico o tableta · 9. Qué Kindle tengo (generaciones) · 10. Libro electrónico para leer PDF
+
 ## Contenido siguiente (de `pc_ideas`, 19/12)
 - ⛔ **«Kindle con o sin publicidad»** tiene mucha demanda (43 ideas el 21/12) pero **no se escribe hasta tener fuente oficial**: la ayuda de Amazon da 503, la ficha de la API solo dice «Con publicidad» en el título y la única página oficial que carga (Amazon Ads, 24/04/2026) habla de la pantalla de bloqueo **solo en EE. UU.** Las guías de terceros dicen que se quita pagando la diferencia: no es fuente.
 - ✅ `kindle-para-ninos.html` (26/12). Si la gama Kindle Kids llega a Amazon.es, actualizarla.
