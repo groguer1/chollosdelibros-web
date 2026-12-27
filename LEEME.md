@@ -33,11 +33,12 @@ secretos `AMAZON_CREDENTIAL_ID` y `AMAZON_SECRET`). `--sin-api` genera sin preci
 - `kindle-o-kobo.html` (19/12) · `kindle-paperwhite-o-colorsoft.html` (21/12, de las fichas de Amazon por la API).
 
 - 26/12: `kindle-para-ninos.html`, `kindle-basico-o-paperwhite.html`, `libro-electronico-que-no-sea-kindle.html`, `kindle-para-escribir.html`.
+- 27/12: `libro-electronico-con-botones.html` (botones confirmados en las fichas de Amazon, pocketbook.ch/en-ch y onyxboox.com).
 - **Ritmo desde el 26/12/2026: tres guías por semana** (David: «cómo pretendes hacerla subir si no la alimentas»). No pelear «chollos libros» ni «mejor ebook» (Chollometro, Xataka); sí búsquedas concretas de quien va a comprar.
 - Toda guía nueva lleva `tarjeta` y `resumen` en la cabecera: con eso sale sola en la portada, en la comparativa y en «Más guías».
 
 ## Siguientes guías, por orden (de `pc_ideas`, 26/12)
-1. Libro electrónico con botones · 2. Libro electrónico para cómics y manga · 3. Libro electrónico resistente al agua
+1. ✅ Libro electrónico con botones · 2. Libro electrónico para cómics y manga · 3. Libro electrónico resistente al agua
 4. Kindle Scribe o Kobo Elipsa 2E · 5. Kindle Paperwhite o Kobo Clara · 6. Paperwhite o Signature Edition · 7. Funda para cada modelo de Kindle (la lista de modelos y generaciones, solo con fuente)
 8. Libro electrónico o tableta · 9. Qué Kindle tengo (generaciones) · 10. Libro electrónico para leer PDF
 
