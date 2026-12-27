@@ -102,7 +102,7 @@ const MENU = [
   ['/', 'Inicio'],
   ['/ofertas-kindle-hoy.html', 'Ofertas de hoy'],
   ['/mejor-kindle-comparativa.html', 'Qué Kindle comprar'],
-  ['/kindle-o-kobo.html', 'Kindle o Kobo'],
+  ['/guias.html', 'Guías'],
 ];
 
 function pagina({ slug, titulo, descripcion, h1, cuerpo, migas, jsonld = [], noindex = false }) {
@@ -312,7 +312,7 @@ ${fichas}
 <ul>${anteriores}</ul>
 <h2>Preguntas frecuentes</h2>
 ${faqHtml(faq)}
-<h2>Más guías</h2><div class="tarjetas">${tarjetas(guias())}</div>
+${masGuias(guias())}
 <p>Si ya tienes Kindle, aquí están las <a href="/ofertas-kindle-hoy.html">ofertas de ebooks de hoy</a>.</p>`;
 
   return pagina({
@@ -347,16 +347,43 @@ function rellenarPrecios(txt, info, cuando) {
     .replace(/\{\{aviso-precios\}\}/g, hay ? `<p class="aviso">${AVISO_PRECIOS} Precios de Amazon.es a las ${cuando}.</p>` : '');
 }
 
-// Las guías se enlazan solas: portada ({{guias}}), «Más guías» al pie de cada artículo y comparativa.
-// Basta con que la cabecera del artículo lleve "tarjeta" y "resumen".
+// Las guías se enlazan solas: las tres últimas en la portada ({{ultimas-guias}}), todas en guias.html con
+// buscador, y cuatro al pie de cada artículo (primero las de su tema). Basta con que la cabecera del
+// artículo lleve "tarjeta", "resumen" y "tema" (una clave de TEMAS).
+const TEMAS = { comparativas: 'Un modelo frente a otro', uso: 'Según para qué lo quieras' };
 function guias() {
   const dir = path.join(RAIZ, 'contenido');
   return fs.readdirSync(dir).filter(f => f.endsWith('.html')).map(f => {
     const m = fs.readFileSync(path.join(dir, f), 'utf8').match(/^<!--meta\s*([\s\S]*?)-->/);
     return { slug: f.replace(/\.html$/, ''), ...JSON.parse(m[1]) };
-  }).filter(g => g.tarjeta).sort((a, b) => b.articulo.localeCompare(a.articulo) || a.slug.localeCompare(b.slug));
+  }).filter(g => g.tarjeta).map(g => { if (!TEMAS[g.tema]) throw new Error(`${g.slug}: falta el "tema" (${Object.keys(TEMAS).join(', ')})`); return g; }).sort((a, b) => b.articulo.localeCompare(a.articulo) || a.slug.localeCompare(b.slug));
 }
 const tarjetas = (l) => l.map(g => `<a class="tarjeta" href="/${g.slug}.html"><h3>${esc(g.tarjeta)}</h3><p>${esc(g.resumen)}</p></a>`).join('\n');
+
+const VER_TODAS = '<p><a href="/guias.html">Ver todas las guías</a></p>';
+function masGuias(lista, propia) {
+  const otras = lista.filter(g => g.slug !== propia?.slug);
+  const orden = propia ? [...otras.filter(g => g.tema === propia.tema), ...otras.filter(g => g.tema !== propia.tema)] : otras;
+  return `<h2>Más guías</h2><div class="tarjetas">${tarjetas(orden.slice(0, 4))}</div>${VER_TODAS}`;
+}
+
+// Índice de guías con buscador. La lista va entera en el HTML; el buscador solo oculta tarjetas.
+function paginaGuias() {
+  const lista = guias();
+  const plano = t => t.replace(/<[^>]+>/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const tarjeta = g => `<a class="tarjeta" href="/${g.slug}.html" data-texto="${esc(plano([g.tarjeta, g.h1, g.resumen, g.descripcion, ...(g.faq || []).map(f => f[0])].join(' ')))}"><h3>${esc(g.tarjeta)}</h3><p>${esc(g.resumen)}</p></a>`;
+  const general = { slug: 'mejor-kindle-comparativa', tarjeta: 'Qué Kindle comprar', h1: '', descripcion: 'comparativa de todos los modelos de Kindle paperwhite colorsoft scribe signature', resumen: 'Todos los modelos de Kindle comparados, con el precio de hoy y para quién es cada uno.' };
+  const grupo = (titulo, gs) => gs.length ? `<section class="grupo-guias"><h2>${titulo}</h2><div class="tarjetas">${gs.map(tarjeta).join('\n')}</div></section>` : '';
+  const cuerpo = `<p class="entradilla">Comparativas y consejos para elegir libro electrónico, con el precio de hoy en Amazon.es.</p>
+<div class="buscador" hidden><label for="buscar">Buscar una guía</label><input id="buscar" type="search" placeholder="Por ejemplo: agua, niños, Kobo" autocomplete="off"></div>
+<p id="sin-guias" class="aviso" role="status" hidden>No hay ninguna guía con esas palabras. Prueba con otras o borra la búsqueda.</p>
+${grupo('Para empezar', [general])}
+${Object.entries(TEMAS).map(([k, t]) => grupo(t, lista.filter(g => g.tema === k))).join('\n')}
+<script src="/guias.js" defer></script>`;
+  return pagina({ slug: 'guias', titulo: 'Guías para elegir libro electrónico: Kindle, Kobo y más',
+    descripcion: 'Todas las guías para elegir libro electrónico: comparativas entre modelos de Kindle y Kobo, y cuál comprar para niños, para escribir o con botones.',
+    h1: 'Guías para elegir libro electrónico', cuerpo, migas: [[null, 'Guías']], jsonld: [migaLd([['/guias.html', 'Guías']])] });
+}
 
 async function paginasContenido() {
   const dir = path.join(RAIZ, 'contenido');
@@ -371,12 +398,13 @@ async function paginasContenido() {
     if (!m) throw new Error(`${f}: falta la cabecera <!--meta {...}-->`);
     const meta = JSON.parse(m[1]);
     const slug = f.replace(/\.html$/, '');
+    if (meta.articulo && meta.miga) meta.miga.unshift(['/guias.html', 'Guías']);
     const jsonld = [];
     if (meta.miga) jsonld.push(migaLd(meta.miga));
     if (meta.faq) jsonld.push(faqLd(meta.faq));
     if (meta.articulo) jsonld.push({ '@context': 'https://schema.org', '@type': 'Article', headline: meta.h1, datePublished: meta.articulo, dateModified: meta.modificado || meta.articulo, inLanguage: 'es', mainEntityOfPage: `${DOMINIO}/${slug}.html` });
-    const cuerpo = txt.slice(m[0].length).replace('{{guias}}', () => tarjetas(lista)) + (meta.faq ? `<h2>Preguntas frecuentes</h2>${faqHtml(meta.faq)}` : '')
-      + (meta.articulo ? `<h2>Más guías</h2><div class="tarjetas">${tarjetas(lista.filter(g => g.slug !== slug))}</div>` : '');
+    const cuerpo = txt.slice(m[0].length).replace('{{ultimas-guias}}', () => tarjetas(lista.slice(0, 3))) + (meta.faq ? `<h2>Preguntas frecuentes</h2>${faqHtml(meta.faq)}` : '')
+      + (meta.articulo ? masGuias(lista, lista.find(g => g.slug === slug)) : '');
     out.push({ slug, meta, html: pagina({ slug, titulo: meta.titulo, descripcion: meta.descripcion, h1: meta.h1, cuerpo, migas: meta.miga ? meta.miga.map(([h, t], i, a) => [i === a.length - 1 ? null : h, t]) : null, jsonld, noindex: !!meta.noindex }) });
   }
   return out;
@@ -389,6 +417,7 @@ async function main() {
   for (const p of await paginasContenido()) { escribir(p.slug, p.html); if (!p.meta.noindex) urls.push(p.slug); }
   escribir('ofertas-kindle-hoy', await paginaOfertas()); urls.push('ofertas-kindle-hoy');
   escribir('mejor-kindle-comparativa', await paginaComparativa()); urls.push('mejor-kindle-comparativa');
+  escribir('guias', paginaGuias()); urls.push('guias');
   const hoy = hoyISO();
   fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
