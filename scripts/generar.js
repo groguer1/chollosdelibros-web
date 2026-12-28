@@ -105,6 +105,14 @@ const MENU = [
   ['/guias.html', 'Guías'],
 ];
 
+// Oferta temporal de la librería (Awin, correo del 28/12/2026). El generador deja de ponerla al pasar
+// OFERTA_FIN y, entre dos generaciones, la oculta el script de la página. Enlaza a nuestras webs y no a
+// la librería: el programa de Awin está aprobado para ellas y no para chollosdelibros.es.
+const OFERTA_FIN = '2027-01-03T00:00:00+01:00';
+const ofertaLibreria = () => Date.now() >= Date.parse(OFERTA_FIN) ? '' : `<div class="oferta-libreria" hidden><div class="envoltura">🚚 <strong>Libros en papel con envío gratis hasta el 2 de enero</strong>, sin pedido mínimo y con un 5 % de descuento: <a href="https://davidmateos.com/blog/post-20.html">32 libros para regalar a niños y adolescentes</a> y <a href="https://letrasespanolas.org/libros.html">novedades más vendidas</a>.</div></div>
+<script>if(Date.now()<Date.parse("${OFERTA_FIN}"))document.querySelector(".oferta-libreria").hidden=false</script>
+`;
+
 function pagina({ slug, titulo, descripcion, h1, cuerpo, migas, jsonld = [], noindex = false }) {
   const url = slug === 'index' ? `${DOMINIO}/` : `${DOMINIO}/${slug}.html`;
   const ruta = slug === 'index' ? '/' : `/${slug}.html`;
@@ -134,7 +142,7 @@ ${ld}
 <a class="marca" href="/">Chollos de <span>Libros</span></a>
 <nav class="menu" aria-label="Principal">${menu}</nav>
 </div></header>
-<main class="envoltura">
+${noindex ? '' : ofertaLibreria()}<main class="envoltura">
 ${migasHtml}
 ${h1 ? `<h1>${esc(h1)}</h1>` : ''}
 ${cuerpo}

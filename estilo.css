@@ -91,3 +91,7 @@ td.si{color:var(--verde);font-weight:600}
 .pie{border-top:1px solid var(--linea);margin-top:60px;padding:28px 0;font:14px/1.6 system-ui,sans-serif;color:var(--suave);background:#fff}
 .pie a{color:var(--suave)}
 .pie nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+
+/* franja de oferta temporal de la librería */
+.oferta-libreria{background:var(--verde);color:#fff;font:15px/1.5 system-ui,sans-serif;padding:10px 0;text-align:center}
+.oferta-libreria a{color:#fff}
