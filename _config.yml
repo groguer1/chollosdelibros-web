@@ -1,0 +1,6 @@
+# Lo que está en el repositorio pero no forma parte de la web.
+exclude:
+  - scripts
+  - LEEME.md
+  - contenido
+  - datos
